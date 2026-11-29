@@ -18,20 +18,13 @@ class _PengingatPageState extends State<PengingatPage> {
   int _filter = 0; // 0 semua, 1 belum, 2 sudah
   static const List<String> _namaFilter = ['Semua', 'Belum', 'Sudah'];
 
-  void _ubahStatus(Pengingat p) {
+  /// Dipanggil saat checkbox diubah: setState memperbarui halaman ini,
+  /// pengingatVersi memperbarui Beranda.
+  void _ubahStatus(Pengingat p, bool nilai) {
     setState(() {
-      p.selesai = !p.selesai;
+      p.selesai = nilai;
     });
     pengingatVersi.value++;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          p.selesai
-              ? '${p.obat} ditandai sudah diminum'
-              : '${p.obat} dikembalikan ke belum diminum',
-        ),
-      ),
-    );
   }
 
   @override
@@ -48,7 +41,7 @@ class _PengingatPageState extends State<PengingatPage> {
 
     return KerangkaHalaman(
       judul: 'Pengingat Obat',
-      subjudul: '$sudah dari $total obat sudah diminum',
+      subjudul: '$sudah dari $total obat sudah diminum • centang jika sudah',
       ikon: Icons.alarm_rounded,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -152,7 +145,7 @@ class _PengingatPageState extends State<PengingatPage> {
               urutan: i,
               child: _KartuPengingat(
                 pengingat: tampil[i],
-                onUbah: () => _ubahStatus(tampil[i]),
+                onUbah: (nilai) => _ubahStatus(tampil[i], nilai),
               ),
             ),
         ],
@@ -163,7 +156,7 @@ class _PengingatPageState extends State<PengingatPage> {
 
 class _KartuPengingat extends StatelessWidget {
   final Pengingat pengingat;
-  final VoidCallback onUbah;
+  final ValueChanged<bool> onUbah;
 
   const _KartuPengingat({required this.pengingat, required this.onUbah});
 
@@ -172,80 +165,45 @@ class _KartuPengingat extends StatelessWidget {
     final sudah = pengingat.selesai;
 
     return KartuPutih(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              LabelChip(
-                teks: sudah ? 'Sudah diminum' : 'Belum diminum',
-                warna: sudah ? Warna.primer : Warna.aksen,
-                ikon: sudah
-                    ? Icons.check_circle_rounded
-                    : Icons.hourglass_bottom_rounded,
-              ),
-              const Spacer(),
-              const Icon(Icons.alarm_rounded, size: 16, color: Warna.redup),
-              const SizedBox(width: 4),
-              Text(
-                pengingat.jam,
-                style: const TextStyle(
-                  color: Warna.redup,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                ),
-              ),
-            ],
+      padding: EdgeInsets.zero,
+      child: CheckboxListTile(
+        value: sudah,
+        onChanged: (nilai) => onUbah(nilai ?? false),
+        activeColor: Warna.primer,
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(
+          pengingat.obat,
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 15,
+            decoration: sudah ? TextDecoration.lineThrough : null,
+            color: sudah ? Warna.redup : Warna.tinta,
           ),
-          const SizedBox(height: 10),
-          Text(
-            pengingat.obat,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 15.5,
-              decoration: sudah ? TextDecoration.lineThrough : null,
-              color: sudah ? Warna.redup : Warna.tinta,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(
             '${pengingat.dosis} • ${pengingat.aturan}',
             style: const TextStyle(color: Warna.redup, fontSize: 12.5),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: sudah
-                ? OutlinedButton.icon(
-                    onPressed: onUbah,
-                    icon: const Icon(Icons.undo_rounded, size: 18),
-                    label: const Text('Batalkan'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Warna.redup,
-                      side: const BorderSide(color: Warna.garis),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  )
-                : ElevatedButton.icon(
-                    onPressed: onUbah,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text(
-                      'Tandai sudah diminum',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Warna.primer,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-          ),
-        ],
+        ),
+        secondary: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.alarm_rounded, size: 18, color: Warna.redup),
+            const SizedBox(height: 2),
+            Text(
+              pengingat.jam,
+              style: const TextStyle(
+                color: Warna.redup,
+                fontWeight: FontWeight.w800,
+                fontSize: 12.5,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

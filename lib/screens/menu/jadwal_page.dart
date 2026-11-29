@@ -38,7 +38,37 @@ class JadwalPage extends StatelessWidget {
                 unselectedLabelColor: Warna.redup,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w900),
                 labelPadding: const EdgeInsets.symmetric(horizontal: 18),
-                tabs: [for (final h in hariPraktik) Tab(height: 38, text: h)],
+                tabs: [
+                  for (final h in hariPraktik)
+                    Tab(
+                      height: 38,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(h),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Warna.aksen,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '${daftarJadwal.where((j) => j.hari == h).length}',
+                              style: const TextStyle(
+                                color: Warna.sekunder,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
             Expanded(

@@ -99,6 +99,11 @@ class TentangPage extends StatelessWidget {
                   const BarisData(label: 'Versi', nilai: Diri.versi),
                   const Divider(height: 1, color: Warna.garis),
                   const BarisData(label: 'Framework', nilai: Diri.framework),
+                  const Divider(height: 1, color: Warna.garis),
+                  const BarisData(
+                    label: 'Font',
+                    nilai: 'Nunito (Google Fonts)',
+                  ),
                 ],
               ),
             ),

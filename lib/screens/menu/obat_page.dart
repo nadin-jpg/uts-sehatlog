@@ -17,13 +17,24 @@ class ObatPage extends StatefulWidget {
 
 class _ObatPageState extends State<ObatPage> {
   String _kata = '';
+  String _kategori = 'Semua';
 
   @override
   Widget build(BuildContext context) {
-    final hasil = daftarObat.where((b) {
-      final q = _kata.toLowerCase();
-      return b.nama.toLowerCase().contains(q) ||
-          b.kategori.toLowerCase().contains(q);
+    // Daftar kategori diambil otomatis dari data obat.
+    final daftarKategori = <String>['Semua'];
+    for (final o in daftarObat) {
+      if (!daftarKategori.contains(o.kategori)) {
+        daftarKategori.add(o.kategori);
+      }
+    }
+
+    // Pencarian (nama) DAN filter kategori bekerja bersamaan.
+    final q = _kata.toLowerCase();
+    final hasil = daftarObat.where((o) {
+      final cocokNama = o.nama.toLowerCase().contains(q);
+      final cocokKategori = _kategori == 'Semua' || o.kategori == _kategori;
+      return cocokNama && cocokKategori;
     }).toList();
 
     return KerangkaHalaman(
@@ -40,30 +51,43 @@ class _ObatPageState extends State<ObatPage> {
                   _kata = v.trim();
                 });
               },
-              decoration: InputDecoration(
-                hintText: 'Cari nama atau jenis obat...',
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: Warna.primer,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Warna.garis),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Warna.primer, width: 1.6),
-                ),
+              decoration: hiasPencarian('Cari nama obat...'),
+            ),
+          ),
+          SizedBox(
+            height: 54,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+              children: [
+                for (final k in daftarKategori)
+                  ChipPilihan(
+                    teks: k,
+                    aktif: _kategori == k,
+                    onTap: () {
+                      setState(() {
+                        _kategori = k;
+                      });
+                    },
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 20, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Menampilkan ${hasil.length} dari ${daftarObat.length} obat',
+                style: const TextStyle(color: Warna.redup, fontSize: 12),
               ),
             ),
           ),
           Expanded(
             child: hasil.isEmpty
                 ? const DataKosong(
-                    teks: 'Obat tidak ditemukan.\nCoba kata kunci lain.',
+                    teks:
+                        'Obat tidak ditemukan.\nCoba kata kunci atau kategori lain.',
                     ikon: Icons.search_off_rounded,
                   )
                 : GridView.builder(

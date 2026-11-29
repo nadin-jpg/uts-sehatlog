@@ -249,3 +249,63 @@ class BarisData extends StatelessWidget {
     );
   }
 }
+
+/// Chip pilihan (dipakai untuk filter kategori).
+class ChipPilihan extends StatelessWidget {
+  final String teks;
+  final bool aktif;
+  final VoidCallback onTap;
+
+  const ChipPilihan({
+    super.key,
+    required this.teks,
+    required this.aktif,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: aktif ? Warna.primer : Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: aktif ? Warna.primer : Warna.garis),
+          ),
+          child: Text(
+            teks,
+            style: TextStyle(
+              color: aktif ? Colors.white : Warna.tinta,
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dekorasi kolom pencarian bergaya SehatLog.
+InputDecoration hiasPencarian(String petunjuk) {
+  return InputDecoration(
+    hintText: petunjuk,
+    prefixIcon: const Icon(Icons.search_rounded, color: Warna.primer),
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: const BorderSide(color: Warna.garis),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: const BorderSide(color: Warna.primer, width: 1.6),
+    ),
+  );
+}

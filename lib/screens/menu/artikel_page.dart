@@ -31,12 +31,18 @@ class ArtikelPage extends StatefulWidget {
 
 class _ArtikelPageState extends State<ArtikelPage> {
   String _pilih = 'Semua';
+  String _kata = '';
 
   @override
   Widget build(BuildContext context) {
-    final hasil = daftarArtikel
-        .where((j) => _pilih == 'Semua' || j.kategori == _pilih)
-        .toList();
+    final q = _kata.toLowerCase();
+    final hasil = daftarArtikel.where((j) {
+      final cocokKategori = _pilih == 'Semua' || j.kategori == _pilih;
+      final cocokKata =
+          j.judul.toLowerCase().contains(q) ||
+          j.penulis.toLowerCase().contains(q);
+      return cocokKategori && cocokKata;
+    }).toList();
 
     return KerangkaHalaman(
       judul: 'Artikel',
@@ -44,6 +50,17 @@ class _ArtikelPageState extends State<ArtikelPage> {
       ikon: Icons.article_rounded,
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+            child: TextField(
+              onChanged: (v) {
+                setState(() {
+                  _kata = v.trim();
+                });
+              },
+              decoration: hiasPencarian('Cari judul atau penulis artikel...'),
+            ),
+          ),
           SizedBox(
             height: 62,
             child: ListView(
